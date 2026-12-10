@@ -2539,15 +2539,21 @@ document.getElementById('view').addEventListener('input', e=>{
       scheduleSave(); return;
     }
     if(t.dataset.f){
+      const hadCrew = carriesCrew(l);                              // was this line holding people before the change?
       const f=t.dataset.f; l[f]=t.value;
       if(f==='status'){
         if(t.value==='run1') autofillLine(l);                       // Run 1st auto-staffs the crew
-        else clearLineCrew(l);                                      // every other status auto-removes the crew (manual entry still allowed)
+        else {
+          clearLineCrew(l);                                         // every other status auto-removes the crew (manual entry still allowed)
+          // Those people are free again — re-solve the other Run 1st lines so a line
+          // that was filled with backups while they were busy gets its regular crew back.
+          if(hadCrew) restaffRun1();
+        }
         scheduleSave(); render(); return;                           // recolor card + header
       }
       if(f==='size'){
         if(t.value && !l.status){ l.status='run1'; autofillLine(l); }  // picked a size → assume Run 1st + staff
-        else if(!t.value){ l.status=''; clearLineCrew(l); }            // cleared size → idle
+        else if(!t.value){ l.status=''; clearLineCrew(l); if(hadCrew) restaffRun1(); }  // cleared size → idle, free its crew
         scheduleSave(); render(); return;
       }
       if(f==='lineNo'){
@@ -2796,7 +2802,9 @@ document.getElementById('view').addEventListener('click', async e=>{
   }
   else if(t.dataset.hideline!==undefined){                       // hide/show a line on the board
     const L=board.lines[+t.dataset.hideline];
-    L.hidden=!L.hidden; scheduleSave(); render();
+    L.hidden=!L.hidden;
+    if(carriesCrew(L)) restaffRun1();                            // hidden lines don't hold people — re-balance the Run 1st crews
+    scheduleSave(); render();
   }
   else if(t.dataset.addjob!==undefined){                         // add a product/job to a line
     const i=+t.dataset.addjob, L=board.lines[i];
