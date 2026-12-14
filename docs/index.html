@@ -773,8 +773,8 @@ const PRESS_UNITS = ["2","3","13","14","15","16","17","18","19","20","1-SS","2-S
 function pressLabel(u){ u=String(u||''); return /^[0-9]/.test(u) ? 'Press '+u : u; }
 /* Pallet set-up options, in the order they should always display:
    straps → cover caps → frame → pallet type. Wood pallet is the implied
-   default (95% of jobs), so only the plastic exception is listed. */
-const PALLET_OPTS = ["2 Straps","4 Straps","Cover Caps","Plastic Frames","Wood Frame","Plastic Pallet"];
+   default (95% of jobs), so only the exceptions (plastic, heat treated) are listed. */
+const PALLET_OPTS = ["2 Straps","4 Straps","Cover Caps","Plastic Frames","Wood Frame","Plastic Pallet","Heat Treated Pallet"];
 const STRIPE_OPTS  = ["I/S","O/S"];   // inside stripe (I/S) / outside stripe (O/S)
 function sortPallet(arr){
   return (arr||[]).filter(Boolean).slice().sort((a,b)=>{
